@@ -33,7 +33,7 @@ export const encounters={
 const gathers={forest:['약초',0x78b65a,7],mine:['철광석',0x9b9c9e,7],deep:['마력수정',0x8aa5ef,6],ruins:['고대 파편',0xbaa77a,5],snow:['서리 광물',0x9edbf2,6],volcano:['흑요석',0xa35c4e,6],refugee:['식량',0xd2b46b,4]};
 const townNPC={elf:['엘프 치유사 리엘','숲의 약초로 상처를 치료할 수 있어.'],refugee:['난민 대표 아론','식량과 약초가 우리에게 필요해.'],east:['교역상 카심','금화와 자원이 있다면 좋은 장비를 얻을 수 있지.'],shrine:['사제 세라','빛의 축복으로 상처를 회복하라.']};
 export function buildZone(id,group){
- const isExtra=!!extra[id];let w=isExtra?{size:zones[id].size,obstacles:[],portals:[],npcs:[]}:oldBuild(id,group);w.enemies=[];w.resources=[];
+ const isExtra=!!extra[id];let w=isExtra?{size:zones[id].size,obstacles:[],portals:[],npcs:[]}:oldBuild(id,group);w.enemies=[];w.resources=[];for(const n of w.npcs){if(n.name==='정찰병')n.lines=['북쪽 숲에서 망령 정찰병들이 발견되었다.','지도에서 고대의 숲을 선택해 조사하게.'];if(n.name==='대장장이 바르크')n.lines=['검은철은 평범한 철보다 단단하지.','광산에서 철광석을 채집하고 가방 메뉴를 열어 장비를 제작해 보게.'];if(n.name==='여관주인 마라')n.lines=['어서 오세요, 여행자.','가방 메뉴에서 휴식하거나 동료를 모집할 수 있어요.']}
  let seed=Array.from(id).reduce((a,c)=>a+c.charCodeAt(0),92);const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
  const mats=new Map(),geos=new Map();function m(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.85}));return mats.get(c)}
  function shape(k){if(!geos.has(k))geos.set(k,k==='cone'?new T.ConeGeometry(1,1,7):k==='rock'?new T.IcosahedronGeometry(1,0):k==='cyl'?new T.CylinderGeometry(1,1,1,10):new T.BoxGeometry(1,1,1));return geos.get(k)}
