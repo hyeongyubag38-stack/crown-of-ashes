@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {skin,decorate,animate,isSharedArtTexture} from './art42.js?v=4.2';
+import {skin as applySpriteSkin,decorate,animate,isSharedArtTexture} from './art42.js?v=4.2';
 import {zones,buildZone,isBattle} from './battle41.js';
 import {createRPG} from './rpg42.js?v=4.2';
 const $=id=>document.getElementById(id),view=$('view'),scene=new T.Scene();scene.background=new T.Color(0x26332e);scene.fog=new T.FogExp2(0x26332e,.009);
@@ -10,7 +10,7 @@ let pendingDestination=null;let mapOpen=false;let group=null,zone='erden',world,
 const steel=new T.MeshStandardMaterial({color:0xa5aaa6,metalness:.55,roughness:.48}),cloth=new T.MeshStandardMaterial({color:0x6b463b}),skin=new T.MeshStandardMaterial({color:0xc0a184}),dark=new T.MeshStandardMaterial({color:0x393a35});
 function part(geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;hero.add(m);return m}
 part(new T.CapsuleGeometry(.32,.65,4,8),steel,0,1.05,0);part(new T.SphereGeometry(.28,12,8),skin,0,1.82,0);part(new T.SphereGeometry(.31,12,8,0,Math.PI*2,0,Math.PI*.55),steel,0,1.92,0);const legs=[part(new T.CapsuleGeometry(.13,.45,3,6),dark,-.17,.37,0),part(new T.CapsuleGeometry(.13,.45,3,6),dark,.17,.37,0)];part(new T.BoxGeometry(.7,.95,.1),cloth,0,1,-.28);const arm=part(new T.CapsuleGeometry(.12,.45,3,6),steel,.45,1.15,0);part(new T.BoxGeometry(.11,.12,.95),steel,.48,.85,.48);for(const x of [-.4,.4])part(new T.SphereGeometry(.23,10,6),steel,x,1.4,0);
-skin(hero,'hero',3.1);
+applySpriteSkin(hero,'hero',3.1);
 function note(s){record.unshift(s);$('journal').textContent=record.slice(0,8).join('\n');}
 function dispose(g){const geo=new Set(),mat=new Set(),tex=new Set();g.traverse(o=>{if(o.geometry)geo.add(o.geometry);if(o.material)for(const m of [].concat(o.material)){mat.add(m);if(m.map)tex.add(m.map)}});for(const t of tex)if(!isSharedArtTexture(t))t.dispose();for(const m of mat)m.dispose();for(const a of geo)a.dispose();scene.remove(g)}
 function enter(id,p){if(group)dispose(group);zone=id;group=new T.Group();scene.add(group);world=buildZone(id,group);decorate(world,group,id);hero.position.set(p.x,0,p.z);visited.add(id);$('location').textContent=zones[id].name;$('desc').textContent=zones[id].desc;$('maplist').textContent=[...visited].map(k=>zones[k].name).join(' · ');$('resumeJourney').hidden=true;const interior=['inn','forge','archive','barracks','mine','deep','crypt','shrine'].includes(id);scene.fog.density=interior?.003:.009;scene.background.set(interior?0x171916:0x26332e);scene.fog.color.copy(scene.background);note(zones[id].name+'에 도착했다.');$('quest').textContent='만난 인물 '+talked.size+'명 / 탐험 장소 '+visited.size+'곳';for(const b of document.querySelectorAll('[data-zone]')){b.classList.toggle('current',b.dataset.zone===id);b.disabled=b.dataset.zone===id}rpg.enter(id);if(isBattle(id)){zoom=27;note('독립 전장 · '+zones[id].name)}}
